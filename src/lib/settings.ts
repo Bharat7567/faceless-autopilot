@@ -39,13 +39,17 @@ async function saveFile(values: Record<string, string>) {
 }
 
 /**
- * Resolve a managed setting: browser-saved value wins, otherwise process.env.
+ * Resolve a managed setting: process.env (e.g. Render env vars) is
+ * authoritative; a value saved from the browser (data/settings.json) is used
+ * only as a fallback when the env var is absent.
  */
 export async function getSetting(key: SettingKey): Promise<string | undefined> {
+  const envVal = process.env[key];
+  if (envVal && envVal.trim() !== "") return envVal;
   const file = await loadFile();
   const saved = file[key];
   if (saved && saved.trim() !== "") return saved;
-  return process.env[key];
+  return undefined;
 }
 
 /**
