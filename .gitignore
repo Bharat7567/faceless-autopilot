@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Environment / secrets — NEVER commit these
+.env
+.env.*
+!.env.example
+
+# Runtime settings store (contains API keys / secrets)
+data/
+
+# Rendered videos (public, temporary — deleted after publishing)
+public/videos/
+
+# SQLite database
+*.db
+*.db-journal
+
+# Logs / misc
+npm-debug.log*
+yarn-error.log*
+.DS_Store
+
+# Stale project snapshot (duplicate of the working tree)
+.base/
+
+# Tool history / snapshots (may contain .env secrets)
+.polydev/
+
+# Python bytecode
+__pycache__/
+*.pyc

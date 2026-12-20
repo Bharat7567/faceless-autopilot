@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Platform {
+  YOUTUBE
+  FACEBOOK
+  INSTAGRAM
+}
+
+enum Niche {
+  HORROR
+  STOICISM
+  TECH
+  FACTS
+}
+
+enum VideoFormat {
+  SHORTS
+  LONG
+}
+
+enum TopicStatus {
+  QUEUED
+  GENERATING
+  RENDERED
+  PUBLISHING
+  PUBLISHED
+  FAILED
+}
+
+model Account {
+  id              String   @id @default(cuid())
+  platform        Platform
+  name            String
+  accountId       String
+  accessToken     String
+  refreshToken    String?
+  tokenExpiresAt  DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  topics          TopicAccount[]
+
+  @@index([platform])
+  @@unique([platform, accountId])
+}
+
+model Topic {
+  id        String      @id @default(cuid())
+  title     String
+  niche     Niche
+  format    VideoFormat
+  status    TopicStatus  @default(QUEUED)
+  script    String? // JSON: story script, scene prompts, title, description, tags
+  videoPath String?
+  videoUrl  String?
+  postLinks String? // JSON: { youtube, facebook, instagram } URLs
+  error     String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  accounts  TopicAccount[]
+}
+
+model TopicAccount {
+  topicId   String
+  accountId String
+  topic     Topic   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([topicId, accountId])
+}
