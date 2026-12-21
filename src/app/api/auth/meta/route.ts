@@ -4,6 +4,7 @@ import { getSetting, getRedirectUris } from "@/lib/settings";
 const SCOPES = [
   "pages_manage_posts",
   "pages_read_engagement",
+  "business_management",
   "instagram_basic",
   "instagram_content_publish",
 ];
