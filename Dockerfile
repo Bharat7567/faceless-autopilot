@@ -15,8 +15,7 @@ RUN npm ci --no-audit --no-fund
 # Copy the rest of the app (assets, source, etc.).
 COPY . .
 
-# Generate the Prisma client, sync the SQLite schema, and build the app.
-ENV DATABASE_URL="file:./prisma/dev.db"
+# Generate the Prisma client and push schema (DATABASE_URL must be set as Render env var).
 RUN npx prisma generate \
     && npx prisma db push --accept-data-loss \
     && npm run build

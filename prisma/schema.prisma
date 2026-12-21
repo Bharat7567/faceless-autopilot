@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -32,6 +32,7 @@ enum TopicStatus {
   PUBLISHING
   PUBLISHED
   FAILED
+  RETRYING
 }
 
 model Account {
@@ -51,19 +52,22 @@ model Account {
 }
 
 model Topic {
-  id        String      @id @default(cuid())
-  title     String
-  niche     Niche
-  format    VideoFormat
-  status    TopicStatus  @default(QUEUED)
-  script    String? // JSON: story script, scene prompts, title, description, tags
-  videoPath String?
-  videoUrl  String?
-  postLinks String? // JSON: { youtube, facebook, instagram } URLs
-  error     String?
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
-  accounts  TopicAccount[]
+  id          String            @id @default(cuid())
+  title       String
+  niche       Niche
+  format      VideoFormat
+  status      TopicStatus       @default(QUEUED)
+  retryCount  Int               @default(0)
+  maxRetries  Int               @default(5)
+  nextRetryAt DateTime?
+  script      String? // JSON: story script, scene prompts, title, description, tags
+  videoPath   String?
+  videoUrl    String?
+  postLinks   String? // JSON: { youtube, facebook, instagram } URLs
+  error       String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  accounts    TopicAccount[]
 }
 
 model TopicAccount {
