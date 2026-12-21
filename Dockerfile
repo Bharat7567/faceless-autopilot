@@ -9,9 +9,10 @@ WORKDIR /app
 
 # Install JS dependencies first for better layer caching.
 COPY package.json package-lock.json ./
+COPY prisma ./prisma
 RUN npm ci --no-audit --no-fund
 
-# Copy the rest of the app.
+# Copy the rest of the app (assets, source, etc.).
 COPY . .
 
 # Generate the Prisma client, sync the SQLite schema, and build the app.
