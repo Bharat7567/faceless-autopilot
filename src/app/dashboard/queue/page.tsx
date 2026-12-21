@@ -25,6 +25,8 @@ interface Topic {
   niche: Niche;
   format: Format;
   status: Status;
+  progress: number;
+  step: string;
   error: string | null;
   videoUrl: string | null;
   createdAt: string;
@@ -63,6 +65,7 @@ export default function QueuePage() {
   const [submitting, setSubmitting] = useState(false);
   const [runningAutopilot, setRunningAutopilot] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [polling, setPolling] = useState(false);
 
   const load = useCallback(async () => {
     const [accountsRes, topicsRes] = await Promise.all([
@@ -78,6 +81,11 @@ export default function QueuePage() {
 
   useEffect(() => {
     load();
+    // Poll topics every 2 seconds while autopilot is running or there are active topics
+    const pollInterval = setInterval(() => {
+      load();
+    }, 2000);
+    return () => clearInterval(pollInterval);
   }, [load]);
 
   const toggleAccount = (id: string) => {
@@ -289,6 +297,28 @@ export default function QueuePage() {
                 {t.error && (
                   <p className="mt-2 text-xs text-red-300">⚠️ {t.error}</p>
                 )}
+                {/* Progress bar and step indicator */}
+                <div className="mt-3">
+                  <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-width duration-300 ${
+                        t.status === "FAILED"
+                          ? "bg-red-500"
+                          : t.status === "PUBLISHED"
+                            ? "bg-emerald-500"
+                            : t.status === "PUBLISHING"
+                              ? "bg-amber-500"
+                              : t.status === "RENDERED"
+                                ? "bg-sky-500"
+                                : t.status === "GENERATING"
+                                  ? "bg-amber-500"
+                                  : "bg-white/10"
+                      }`}
+                      style={{ width: `${t.progress}%` }}
+                    />
+                  </div>
+                  <span className="text-xs text-white/60 ml-2">{t.step}</span>
+                </div>
                 {t.videoUrl && (
                   <a
                     href={t.videoUrl}
