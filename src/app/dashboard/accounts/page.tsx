@@ -2,7 +2,6 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 
 type Platform = "YOUTUBE" | "FACEBOOK" | "INSTAGRAM";
 
@@ -83,9 +82,9 @@ function AccountsPageInner() {
               </p>
             </div>
           </div>
-          <Link href="/api/auth/youtube" className="btn-primary mt-4 w-full">
+          <a href="/api/auth/youtube" className="btn-primary mt-4 w-full" target="_blank" rel="noopener noreferrer">
             Connect YouTube Channel
-          </Link>
+          </a>
         </div>
 
         <div className="card">
@@ -100,9 +99,9 @@ function AccountsPageInner() {
               </p>
             </div>
           </div>
-          <Link href="/api/auth/meta" className="btn-primary mt-4 w-full">
+          <a href="/api/auth/meta" className="btn-primary mt-4 w-full" target="_blank" rel="noopener noreferrer">
             Connect Facebook &amp; Instagram
-          </Link>
+          </a>
         </div>
       </div>
 
