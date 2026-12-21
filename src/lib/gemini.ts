@@ -13,7 +13,7 @@ export interface GeneratedScript {
   scenes: Scene[];
 }
 
-const MODEL = "gemini-2.0-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 function buildPrompt(niche: string, format: string, topic: string): string {
   const duration =
