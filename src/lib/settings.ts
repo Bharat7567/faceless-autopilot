@@ -107,4 +107,30 @@ export async function getRedirectUris(): Promise<{
   };
 }
 
+/**
+ * Get the public base URL for redirects on Render/deployment.
+ * Priority: 1) NEXT_PUBLIC_BASE_URL env var, 2) x-forwarded-proto + x-forwarded-host headers,
+ * 3) url.origin fallback (local dev).
+ */
+export async function getPublicBaseUrl(req: Request): Promise<string> {
+  // 1) Explicit env var (Render / user-configured)
+  const envBase = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/+$/, "");
+  if (envBase) return envBase;
+
+  // 2) Forwarded headers (Render, Fly, Heroku, etc.)
+  const forwardedProto = req.headers.get("x-forwarded-proto");
+  const forwardedHost = req.headers.get("x-forwarded-host");
+  if (forwardedProto && forwardedHost) {
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+
+  // 3) Fallback to url.origin (local dev: http://localhost:3000)
+  try {
+    const url = new URL(req.url);
+    return url.origin;
+  } catch {
+    return "http://localhost:3000";
+  }
+}
+
 export { SETTINGS_FILE };

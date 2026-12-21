@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSetting, getRedirectUris } from "@/lib/settings";
+import { getPublicBaseUrl, getRedirectUris, getSetting } from "@/lib/settings";
 
 interface IgBusiness {
   id: string;
@@ -21,11 +21,11 @@ export async function GET(req: Request) {
 
   if (error || !code) {
     return NextResponse.redirect(
-      `${url.origin}/dashboard/accounts?error=${encodeURIComponent(error || "no_code")}`,
+      `${await getPublicBaseUrl(req)}/dashboard/accounts?error=${encodeURIComponent(error || "no_code")}`,
     );
   }
 
-  const origin = url.origin;
+  const origin = await getPublicBaseUrl(req);
   const { meta: computedRedirect } = await getRedirectUris();
   const redirectUri =
     process.env.META_REDIRECT_URI || computedRedirect || `${origin}/api/auth/meta/callback`;
@@ -138,5 +138,5 @@ export async function GET(req: Request) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/dashboard/accounts?connected=meta`);
+  return NextResponse.redirect(`${await getPublicBaseUrl(req)}/dashboard/accounts?connected=meta`);
 }
