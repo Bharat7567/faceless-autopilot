@@ -17,11 +17,10 @@ COPY . .
 
 # Generate the Prisma client and push schema (DATABASE_URL must be set as Render env var).
 RUN npx prisma generate \
-    && npx prisma db push --accept-data-loss \
     && npm run build
 
 ENV NODE_ENV=production
 ENV PORT=3000
 EXPOSE 3000
 
-CMD ["npm", "start"]
+CMD ["sh", "-c", "npx prisma db push --accept-data-loss && npm run start"]
